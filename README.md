@@ -1,8 +1,10 @@
 # 从细胞回路到连续吸引子：果蝇如何记住并更新朝向？
 
-BIO4502e 计算神经科学 · 2026 年 12 月 22 日课堂汇报 · V6 组内研究进度
+BIO4502e 计算神经科学 · 2026 年 12 月 31 日课堂汇报 · V6 组内研究进度
 
 [阅读 14 页报告](docs/report-v6.pdf) · [编辑 Word 版](docs/report-v6.docx) · [共读与分方向文献](docs/reading.md) · [全部结果与原始表格](results/README.md) · [复现指南](docs/reproduce.md)
+
+**方向二更新** · [黑暗中，果蝇的朝向误差如何累积？](results/noise_fly/) · [预览 10 页汇报](results/noise_fly/slides/heading_noise.pdf) · [下载 PPT](results/noise_fly/slides/heading_noise.pptx)
 
 **果蝇在黑暗中慢慢转过 90°，停下来时脑内的指南针指向哪里？** 我们从 Turner-Evans 等（2017）的 EPG–PEN 回路出发，尝试在保留两类细胞和偏移反馈的条件下，实现 Noorman 等（2024）描述的连续记忆机制。再把果蝇真实的转速输入模型，分别检验记忆、积分均匀性和累计转角的准确性。
 
@@ -61,7 +63,7 @@ BIO4502e 计算神经科学 · 2026 年 12 月 22 日课堂汇报 · V6 组内�
 | 方向 | 从哪里开始 | 交付的关键对照 | 优先阅读 |
 |---|---|---|---|
 | 一 · 真实连接组 | [突触数与矩阵](results/connectome/) · [提取脚本](scripts/connectome.py) · 报告第 9 页 | 数量与排列、真实与对称化连接任选一组。同步比较总波动、周期项和终点误差。增加细胞类型可选做。 | [Hulse 2026 · 图 2、4–6](docs/reading.md#reading-1) |
-| 二 · 噪声与扩散 | [共同输入预实验](scripts/noise_pilot.py) · [误差曲线](results/heading/) · 第 10 页 | 固定平均增益，比较静止、转动和反转时的平均偏差与试次分散。 | [Yad 与 Nabila · §2.6、S7](docs/reading.md#reading-2) |
+| 二 · 噪声与扩散 | [往返误差与视觉对照](results/noise_fly/) · [共同输入预实验](scripts/noise_pilot.py) | 球转回起始方向时，活动峰偏了多少？视觉路标能减缓误差累积吗？ | [Yad 与 Nabila · §2.6、S7](docs/reading.md#reading-2) |
 | 三 · 连续环形吸引子的数学性质与朝向编码准确性 | [平衡线段](scripts/equilibrium.py) · [候选网络](scripts/connection_tuning.py) · 第 11 页 | 推导连续平衡条件、检验内部稳定性、测初始角到稳定角的映射。顶点和精确参数证明为拓展。 | [Biswas · 图 1、4 与稳定性推导](docs/reading.md#reading-3) |
 | 四 · 增益与校准 | [增益与留出检验](scripts/heading.py) · 第 12 页 | 扫描输入系数，比较平均增益和线性度，再检验个体校准能否降低留出误差。 | [Vafidis · 图 2C、4](docs/reading.md#reading-4) |
 
