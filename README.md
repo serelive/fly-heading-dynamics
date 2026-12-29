@@ -4,7 +4,7 @@ BIO4502e 计算神经科学 · 2026 年 12 月 31 日课堂汇报 · V6 组内�
 
 [阅读 14 页报告](docs/report-v6.pdf) · [编辑 Word 版](docs/report-v6.docx) · [共读与分方向文献](docs/reading.md) · [全部结果与原始表格](results/README.md) · [复现指南](docs/reproduce.md)
 
-**方向二更新** · [黑暗中，果蝇的朝向误差如何累积？](results/noise_fly/) · [预览 10 页汇报](results/noise_fly/slides/heading_noise.pdf) · [下载 PPT](results/noise_fly/slides/heading_noise.pptx)
+**方向二更新** · [黑暗中，果蝇的朝向误差如何累积？](results/noise_fly/) · [预览 17 页汇报](results/noise_fly/slides/heading_noise.pdf) · [下载 PPT](results/noise_fly/slides/heading_noise.pptx)
 
 **果蝇在黑暗中慢慢转过 90°，停下来时脑内的指南针指向哪里？** 我们从 Turner-Evans 等（2017）的 EPG–PEN 回路出发，尝试在保留两类细胞和偏移反馈的条件下，实现 Noorman 等（2024）描述的连续记忆机制。再把果蝇真实的转速输入模型，分别检验记忆、积分均匀性和累计转角的准确性。
 

@@ -1,44 +1,52 @@
-﻿# 黑暗中，果蝇的朝向误差如何累积？
+# 黑暗中，果蝇的朝向误差如何累积？
 
-[课堂汇报 PDF（10 页）](slides/heading_noise.pdf) · [可编辑 PPT](slides/heading_noise.pptx) · [往返误差报告（6 页）](reports/return_error.pdf) · [活动峰与内部记忆（4 页）](reports/return_memory.pdf) · [全部精选表格](tables/)
+[预览 17 页汇报](slides/heading_noise.pdf) · [可编辑 PPT 与逐页讲稿](slides/heading_noise.pptx) · [分析表格](tables/)
 
-果蝇固定在球上行走。我们用球的转动估计果蝇的相对转角，用椭球体环上 E-PG 群体活动的向量角（PVA）追踪神经活动峰。**球转回起始方向时，活动峰仍有约 17.6° 的平均绝对偏差。** 固定增益乘以零净转角总是零，因此仅靠调节这个增益无法解释该偏差。
+本组对公开数据的再分析，2026 年 12 月 31 日课堂汇报版。14 页正文，3 页方法附录。
 
-![球精确返回时，8 只果蝇的活动峰偏差](figures/return.png)
+果蝇头部固定，在球上行走。球回到起始朝向时，E-PG 荧光活动峰能否也回到原位？在 8 只果蝇的 2,945 次共同合格往返中，扣除增益和动态响应的预测后，**平均绝对残差为 17.13°**。先逐只求平均绝对误差，再取动物间中位数。
 
-## 如何核对汇报中的数字
+![同步读数下的精确返回](figures/return.png)
 
-以下数字来自本组对公开记录的再分析和模型回放。黑暗实验共有 10 只果蝇，每只 5 次记录。377、378 的球朝向通道近乎恒定，主分析使用其余 8 只。神经读数相对行为晚取 0.2 秒，角差折回 ±180°。先在每只果蝇内求平均绝对误差（MAE），再取各只的中位数。统计单位是果蝇。
+## 读数与模型
 
-| 汇报页 | 结果与筛选条件 | 核对用表 |
+球速为 ω，模型峰位为 φ，使用 τφ″ + φ′ = gω。τ 取 0.2 秒，模拟方向向量的实部和虚部分别做 11 帧三阶 Savitzky–Golay 平滑。正文在相同的时刻比较模型与实测读数。误差折回 ±180°。增益 g 表示预测转角与输入转角的比例，短时响应的来源还可能包括神经回路和钙成像。
+
+![真实停转与简化预测](figures/stops.png)
+
+| 页 | 如何核对 | 数据与脚本 |
 |---|---|---|
-| 3 | 2 秒内累计转动超过 60°。每次记录分 5 段，用其中 4 段估计增益、在余下 1 段检验。大净转角（绝对值 >30°）从 51.75° 降到 20.73°，近似往返（<10°）从 16.72° 降到 16.48°。选 `split=blocks`，比较 `unit` 和 `separate`。 | [误差](tables/trial_gain_errors.csv) · [增益](tables/trial_gain_fit.csv) |
-| 4 | 偏离至少 30° 后首次返回，历时 0.5–8 秒，主往返占总转量至少 70%。插值确定返回时刻。选 `dataset=angle, test=all, lag=2`，合计 3,015 次，`mae` 中位数 17.57°。 | [精确返回](tables/return_closure.csv) · [按动物重采样](tables/return_evidence.csv) |
-| 5 | 返回时仍在转动（绝对转速 >5°/秒）的有 2,947 次。分别校正静态角度映射和运动瞬态后，误差为 17.28° 和 17.48°。观测峰位偏差中仍可能包含读出与成像误差。 | [端点](tables/return_endpoint_readout.csv) · [角度校准](tables/return_calibration.csv) · [瞬态](tables/return_observation.csv) · [替代读出](tables/return_readout.csv) |
-| 6 | 比较 `protocol=gain` 和 `perturbed` 的 `instant_mae`。加噪后，调参双层模型从 2.46° 增至 15.37°，6、16 单元单环模型分别从 0.48°、0.06° 增至 16.77°、17.37°。多个模型都能产生类似量级，幅值本身无法定位噪声来源。 | [逐动物回放](tables/return_retention.csv) · [数值检查](tables/return_retention_checks.csv) |
-| 7 | 选 `source=angle, lag=2, test=back`。1、2、4、8 秒近似往返的误差分别为 11.51°、16.26°、22.73°、32.99°。这里每 0.1 秒滑动取窗，使用逐试次增益，取样和校准方式与第 3 页不同。 | [时间曲线](tables/return_time.csv) |
-| 8 | 选 `source=EPG, test=angle, gap_s=2`。955 对内外往返共享中间运动，端点各异。用内段偏差预测外段，相比预测零偏差，8 只均改善，改善量中位数 6.48°。 | [嵌套往返](tables/return_nested.csv) · [时间对照](tables/return_temporal_null.csv) |
-| 9 | 独立实验 15 只果蝇。选 `method=vm, test=back, seconds=2`，按 `cue=1,2,3` 依次为黑暗 23.9°、暗路标 18.9°、亮路标 13.8°。在这批记录中，亮路标减缓了误差增长。 | [视觉条件](tables/return_cue_time.csv) · [运动与峰质量匹配](tables/return_visual_matches.csv) |
+| 1–2 | 389 号果蝇第 23 条记录，从索引 1645 开始，首次返回时同步峰位差 +31.76°。377、378 的球角度通道近乎恒定，主分析取其余 8 只。 | [返回事件提取](../../scripts/noise_return_closure.py) |
+| 3 | 392 号第 37 条记录，索引 10575。停转前半秒净转角至少 20°，随后 1 秒内绝对转速不超过 5°/秒。前 0.2 秒同向移动 266/361 次。 | [自然停转](tables/return_observation_dynamic_stops.csv) |
+| 4–5 | 387 号第一次记录的 510 个合格两秒窗，过原点斜率 0.432。停转曲线使用其余四次记录的增益中位数。 | [响应与读出](../../scripts/noise_simple_return.py) · [停转模型](../../scripts/noise_speed_decay.py) |
+| 6 | 两秒内累计转动超过 60°。按试次分五段，留出一段评价。比较 gain_one 和 mae，净转角绝对值大于 30° 为 turn，小于 10° 为 back。 | [分时长误差](tables/return_observation_dynamic_time.csv) |
+| 7–8 | 取 sample=shared。原先晚取两帧的 3,015 次中，70 次同步端点质量不足。raw 为同步峰位差，refit_dynamic_smooth 用同步训练窗口重估增益。block_fixed_smooth 和 block_dynamic_smooth 共用旧的分块增益。 | [同事件比较](tables/return_observation_simple.csv) |
+| 9 | 三组独立回放沿用原 3,015 段轨迹，比较 gain 与 perturbed 的 instant_mae。噪声参数仅用于说明不同模型都能产生类似量级。 | [模型回放](tables/return_retention.csv) |
+| 10 | 净转角绝对值小于 10°，平均绝对转速大于 30°/秒为 back，低于 5°/秒为 slow。按动物分别对 1、2、4、8 秒的平均绝对残差取双对数斜率。中位数 0.497，不重叠窗口为 0.58。 | [时间曲线](tables/return_observation_dynamic_time.csv) |
+| 11–12 | 内外段各自精确返回，分别计算同步残差。第 24 条记录内段从索引 6931 开始。948 对，8 只均改善，改善量中位数 6.56°。只取分离的 572 对，改善 7.39°。 | [事件](tables/return_observation_dynamic_events.csv) · [逐只结果](tables/return_observation_dynamic_nested.csv) |
+| 13–14 | 另 15 只果蝇，按个体和路标条件校准增益，使用相同的动态响应作为分析基线。1 至 4 秒的增量在黑暗中比亮路标下多 11.46°，14/15 同向。这里取个体内差值的中位数。 | [条件曲线](tables/return_observation_dynamic_cues.csv) · [378 对匹配](tables/return_observation_dynamic_matches.csv) |
+| 15–17 | 回路虚拟停转、钙成像滤波与原固定时间对齐的检验。原报告中的 17.57° 对应晚取两帧的 3,015 次观测。 | [虚拟停转](tables/return_same_phase.csv) · [刻度](tables/return_calibration.csv) · [瞬态](tables/return_observation.csv) |
 
-## 数据与复现
+## 复现新版分析
 
-- 黑暗行走记录取自 Noorman 等（2024）。[论文](https://doi.org/10.1038/s41593-024-01766-5) · [Figshare 数据](https://doi.org/10.25378/janelia.26169355)
-- 视觉对照取自 Basnak 等（2025）。[论文](https://doi.org/10.1038/s41593-024-01823-z) · [DANDI 数据](https://doi.org/10.48324/dandi.000289/0.240801.1040)
-- 双层模型基于 Turner-Evans 等（2017），补充对照使用该团队 2020 年的数据。[回路论文](https://doi.org/10.7554/eLife.23496) · [补充数据](https://doi.org/10.25378/janelia.c.5179721)
-
-在仓库根目录执行以下命令。下载步骤需要网络，额外依赖由 uv 临时加载。已有完整缓存时可跳过下载。生成中文 PDF 需要系统安装微软雅黑等中文字体。
+在仓库根目录运行。首次下载需要网络。缓存包含研究报告的补充对照，已有完整缓存可直接运行计算步骤。表格按类别写入 outputs/noise_fly/04_分析表格/04_读出与校正/。
 
 ```sh
 uv sync --locked
 uv run --locked --with h5py --with requests python scripts/noise_return_data.py outputs/cache
-uv run --locked python scripts/noise_trial_gain.py outputs/cache/Noorman2024.mat
 uv run --locked python scripts/noise_return_closure.py outputs/cache/Noorman2024.mat outputs/cache/epg_basnak
-uv run --locked python scripts/noise_return_time.py outputs/cache/Noorman2024.mat outputs/cache/epg_basnak
+uv run --locked python scripts/noise_simple_return.py outputs/cache/Noorman2024.mat
+uv run --locked python scripts/noise_dynamic.py outputs/cache/Noorman2024.mat outputs/cache/epg_basnak
 ```
 
-以上命令生成增益、精确返回和时间曲线等表格。完整复现时，将下面两个脚本开头命令中的 `CACHE` 替换为 `outputs/cache`，在项目环境中依次执行。已完成的下载和计算可跳过。
+[动态分析入口](../../scripts/noise_dynamic.py) 生成停转、分时长、嵌套与视觉条件等六张表。逐页 PPT 讲稿随演示文稿提供。第 9 页和附录还使用了原报告的回放数据。
 
-1. [往返误差报告](../../scripts/noise_return_report.py) 包含连续轨迹回放、运动匹配、独立实验与动物级统计。
-2. [活动峰与内部记忆报告](../../scripts/noise_return_memory_report.py) 包含模型加噪、嵌套往返、角度校准与读出对照。
+## 原报告与论文
 
-[输出路径规则](../../scripts/noise_paths.py) 将新生成的报告、表格和仿真缓存分类写入 `outputs/noise_fly/`。本目录的 `tables/` 保存本次汇报使用的精选结果，便于核对。汇报幻灯片单独提供，复现脚本生成分析表和研究报告。
+以下两份原报告保留早期固定时间对齐方案，便于追溯不同版本中的样本数、读出和误差定义。按生成脚本开头的命令运行，CACHE 替换为 outputs/cache。
+
+- [往返误差报告](reports/return_error.pdf) · [分析顺序](../../scripts/noise_return_report.py)
+- [活动峰与内部记忆](reports/return_memory.pdf) · [分析顺序](../../scripts/noise_return_memory_report.py)
+- Noorman 等（2024）黑暗行走实验。[论文](https://doi.org/10.1038/s41593-024-01766-5) · [数据](https://doi.org/10.25378/janelia.26169355)
+- Basnak 等（2025）视觉对照。[论文](https://doi.org/10.1038/s41593-024-01823-z) · [DANDI](https://doi.org/10.48324/dandi.000289/0.240801.1040)
+- Turner-Evans 等（2017）回路模型与 2020 年补充实验。[论文](https://doi.org/10.7554/eLife.23496) · [补充数据](https://doi.org/10.25378/janelia.c.5179721)
