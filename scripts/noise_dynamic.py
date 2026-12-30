@@ -59,14 +59,19 @@ def stop_curves(d):
     save("return_observation_dynamic_stops.csv", rows)
 
 
+def calibration_blocks(d):
+    for fold in range(5):
+        outside = (d.t + 20 < 2400 * fold - 200) | (d.t >= 2400 * (fold + 1) + 200)
+        span = slice(fold * 2400, (fold + 1) * 2400)
+        yield span, d.good & outside & (abs(d.x) >= 10)
+
+
 def block_predictions(d):
     angle = response(d.p, 0.2)
     pred = np.zeros_like(d.p)
     scales = []
-    for fold in range(5):
-        outside = (d.t + 20 < 2400 * fold - 200) | (d.t >= 2400 * (fold + 1) + 200)
-        scale = gain(angle[:, d.t + 20] - angle[:, d.t], d.y, d.good & outside & (abs(d.x) >= 10))
-        span = slice(fold * 2400, (fold + 1) * 2400)
+    for span, train in calibration_blocks(d):
+        scale = gain(angle[:, d.t + 20] - angle[:, d.t], d.y, train)
         pred[:, span] = phase(angle, scale[:, None])[:, span]
         scales.append(scale)
     return pred, np.array(scales)
@@ -74,6 +79,9 @@ def block_predictions(d):
 
 def curves(d, pred):
     unit = phase(response(d.p, 0.2), 1)
+    static_gain = np.zeros_like(d.p)
+    for span, train in calibration_blocks(d):
+        static_gain[:, span] = gain(d.x, d.y, train)[:, None]
     acc = np.cumsum(abs(d.v), axis=1)
     rows = []
     for n in [10, 20, 40, 80]:
@@ -84,6 +92,7 @@ def curves(d, pred):
         travel = (acc[:, end] - acc[:, start] + 0.5 * (abs(d.v[:, start]) - abs(d.v[:, end]))) * 0.1
         valid = (d.r[:, start] > 0.125) & (d.r[:, end] > 0.125)
         y = d.b[:, end] - d.b[:, start]
+        static_error = wrap(y - static_gain[:, start] * net)
         fixed = wrap(y - (unit[:, end] - unit[:, start]))
         err = wrap(y - (pred[:, end] - pred[:, start]))
         for name, group in [
@@ -105,6 +114,7 @@ def curves(d, pred):
                         "seconds": n / 10,
                         "n": m.sum(),
                         "unit": mae(wrap(y[ids][m] - net[ids][m])),
+                        "static_mae": mae(static_error[ids][m]),
                         "gain_one": mae(fixed[ids][m]),
                         "mae": mae(err[ids][m]),
                         "disjoint": mae(separate),
