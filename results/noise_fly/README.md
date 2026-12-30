@@ -18,14 +18,14 @@
 |---|---|---|
 | 1 | 377、378 的球角度通道近乎恒定，主分析取其余 8 只。 | [球与峰位读数](../../scripts/noise_behavior.py) |
 | 2 | 387 号第一次记录的 510 个合格两秒窗，过原点斜率 0.432。 | [读数和筛选](../../scripts/noise_return.py) |
-| 3 | 每次记录分五段，留出一段检验。同步比较 unit 和 static_mae，直接用 g 乘球净转角。两秒累计转动超过 60°，净转角绝对值大于 30° 时误差从 51.37° 降至 21.20°，小于 10° 时从 17.09° 降至 17.05°。 | [分时长误差](tables/return_observation_dynamic_time.csv) |
-| 4 | 389 号果蝇第 23 条记录，从索引 1645 开始，首次返回时同步峰位差 +31.76°。 | [返回事件提取](../../scripts/noise_return_closure.py) |
+| 3 | 389 号果蝇第 23 条记录，从索引 1645 开始，首次返回时同步峰位差 +31.76°。 | [返回事件提取](../../scripts/noise_return_closure.py) |
+| 4 | 每次记录分五段，留出一段检验。同步比较 unit 和 static_mae，直接用 g 乘球净转角。两秒累计转动超过 60°，净转角绝对值大于 30° 时误差从 51.37° 降至 21.20°，小于 10° 时从 17.09° 降至 17.05°。 | [分时长误差](tables/return_observation_dynamic_time.csv) |
 | 5 | 392 号第 37 条记录，索引 10575。停转前半秒净转角至少 20°，随后 1 秒内绝对转速不超过 5°/秒。前 0.2 秒同向移动 266/361 次。 | [自然停转](tables/return_observation_dynamic_stops.csv) |
 | 6 | 停转曲线使用其余四次记录的增益中位数。 | [响应与读出](../../scripts/noise_simple_return.py) · [停转模型](../../scripts/noise_speed_decay.py) |
 | 7 | 取 sample=shared。原先晚取两帧的 3,015 次中，70 次同步端点质量不足。raw 为同步峰位差，refit_dynamic_smooth 用同步训练窗口重估增益。block_fixed_smooth 和 block_dynamic_smooth 共用旧的分块增益。 | [同事件比较](tables/return_observation_simple.csv) |
 | 8 | 净转角绝对值小于 10°，平均绝对转速大于 30°/秒为 back，低于 5°/秒为 slow。按动物分别对 1、2、4、8 秒的平均绝对残差取双对数斜率。中位数 0.497，不重叠窗口为 0.58。 | [时间曲线](tables/return_observation_dynamic_time.csv) |
-| 9 | 三组独立回放沿用原 3,015 段轨迹，比较 gain 与 perturbed 的 instant_mae。噪声参数仅用于说明不同模型都能产生类似量级。 | [模型回放](tables/return_retention.csv) |
-| 10–11 | 内外段各自精确返回，分别计算同步残差。第 24 条记录内段从索引 6931 开始。948 对，8 只均改善，改善量中位数 6.56°。只取分离的 572 对，改善 7.39°。 | [事件](tables/return_observation_dynamic_events.csv) · [逐只结果](tables/return_observation_dynamic_nested.csv) |
+| 9–10 | 内外段各自精确返回，分别计算同步残差。第 24 条记录内段从索引 6931 开始。948 对，8 只均改善，改善量中位数 6.56°。只取分离的 572 对，改善 7.39°。 | [事件](tables/return_observation_dynamic_events.csv) · [逐只结果](tables/return_observation_dynamic_nested.csv) |
+| 11 | 三组独立回放沿用原 3,015 段轨迹，比较 gain 与 perturbed 的 instant_mae。噪声参数仅用于说明不同模型都能产生类似量级。 | [模型回放](tables/return_retention.csv) |
 | 12–13 | 另 15 只果蝇，按个体和路标条件校准增益，使用相同的动态响应作为分析基线。1 至 4 秒的增量在黑暗中比亮路标下多 11.46°，14/15 同向。这里取个体内差值的中位数。 | [条件曲线](tables/return_observation_dynamic_cues.csv) · [378 对匹配](tables/return_observation_dynamic_matches.csv) |
 | 14–16 | 回路虚拟停转、钙成像滤波与原固定时间对齐的检验。原报告中的 17.57° 对应晚取两帧的 3,015 次观测。 | [虚拟停转](tables/return_same_phase.csv) · [刻度](tables/return_calibration.csv) · [瞬态](tables/return_observation.csv) |
 
@@ -41,7 +41,7 @@ uv run --locked python scripts/noise_simple_return.py outputs/cache/Noorman2024.
 uv run --locked python scripts/noise_dynamic.py outputs/cache/Noorman2024.mat outputs/cache/epg_basnak
 ```
 
-[动态分析入口](../../scripts/noise_dynamic.py) 生成停转、分时长、嵌套与视觉条件等六张表。逐页 PPT 讲稿随演示文稿提供。第 9 页和附录还使用了原报告的回放数据。
+[动态分析入口](../../scripts/noise_dynamic.py) 生成停转、分时长、嵌套与视觉条件等六张表。逐页 PPT 讲稿随演示文稿提供。第 11 页和附录还使用了原报告的回放数据。
 
 ## 原报告与论文
 
