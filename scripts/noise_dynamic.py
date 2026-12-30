@@ -84,7 +84,8 @@ def curves(d, pred):
         static_gain[:, span] = gain(d.x, d.y, train)[:, None]
     acc = np.cumsum(abs(d.v), axis=1)
     rows = []
-    for n in [10, 20, 40, 80]:
+    # At 10 Hz, five frames between window lengths give a 0.5 s grid.
+    for n in range(10, 81, 5):
         start = np.arange(30, d.p.shape[1] - n - 6)
         start = start[start // 2400 == (start + n + 5) // 2400]
         end = start + n
