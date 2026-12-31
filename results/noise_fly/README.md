@@ -1,8 +1,8 @@
 # 黑暗中，果蝇的朝向误差如何累积？
 
-[预览 17 页汇报](slides/heading_noise.pdf) · [可编辑 PPT 与逐页讲稿](slides/heading_noise.pptx) · [分析表格](tables/)
+[预览 15 页汇报](slides/heading_noise.pdf) · [可编辑 PPT 与逐页讲稿](slides/heading_noise.pptx) · [分析表格](tables/)
 
-本组对公开数据的再分析，2026 年 12 月 31 日课堂汇报版。12 页正文，5 页附录。
+本组对公开数据的再分析，2026 年 12 月 31 日课堂汇报版。12 页正文，3 页附录。
 
 果蝇头部固定，在球上行走。球回到起始朝向时，E-PG 荧光活动峰能否也回到原位？在 8 只果蝇的 2,945 次共同合格往返中，扣除增益和动态响应的预测后，**平均绝对残差为 17.13°**。先逐只求平均绝对误差，再取动物间中位数。
 
@@ -28,7 +28,6 @@
 | 10 | 使用其他 7 只果蝇少转动 1 秒的方差差值估计观测噪声。方案 A、B、C、D 共用乘性扰动，C、D 分别为 B、A 加入观测噪声。用 mae_after_1s 比较 1.5–8 秒的预测。每帧积分 8 步。 | [噪声比较](tables/return_replay_noise_ablation.csv) · [代码](../../scripts/noise_observation_ablation.py) |
 | 11–12 | 另 15 只果蝇，按个体和路标条件校准增益，使用相同的动态响应作为分析基线。1 至 4 秒的增量在黑暗中比亮路标下多 11.46°，14/15 同向。这里取个体内差值的中位数。 | [条件曲线](tables/return_observation_dynamic_cues.csv) · [378 对匹配](tables/return_observation_dynamic_matches.csv) |
 | 13–15 | 回路虚拟停转、钙成像滤波与原固定时间对齐的检验。原报告中的 17.57° 对应晚取两帧的 3,015 次观测。 | [虚拟停转](tables/return_same_phase.csv) · [刻度](tables/return_calibration.csv) · [瞬态](tables/return_observation.csv) |
-| 16–17 | 内外段各自精确返回，分别计算同步残差。第 24 条记录内段从索引 6931 开始。948 对，8 只均改善，改善量中位数 6.56°。只取分离的 572 对，改善 7.39°。 | [事件](tables/return_observation_dynamic_events.csv) · [逐只结果](tables/return_observation_dynamic_nested.csv) |
 
 另有每帧积分 40 步的[连续回放结果](tables/return_replay_exponents.csv)，供核对方案 A。
 
