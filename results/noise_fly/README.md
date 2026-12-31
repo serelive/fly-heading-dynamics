@@ -1,8 +1,8 @@
 # 黑暗中，果蝇的朝向误差如何累积？
 
-[预览 16 页汇报](slides/heading_noise.pdf) · [可编辑 PPT 与逐页讲稿](slides/heading_noise.pptx) · [分析表格](tables/)
+[预览 18 页汇报](slides/heading_noise.pdf) · [可编辑 PPT 与逐页讲稿](slides/heading_noise.pptx) · [分析表格](tables/)
 
-本组对公开数据的再分析，2026 年 12 月 31 日课堂汇报版。13 页正文，3 页方法附录。
+本组对公开数据的再分析，2026 年 12 月 31 日课堂汇报版。13 页正文，5 页附录。
 
 果蝇头部固定，在球上行走。球回到起始朝向时，E-PG 荧光活动峰能否也回到原位？在 8 只果蝇的 2,945 次共同合格往返中，扣除增益和动态响应的预测后，**平均绝对残差为 17.13°**。先逐只求平均绝对误差，再取动物间中位数。
 
@@ -24,14 +24,16 @@
 | 6 | 停转曲线使用其余四次记录的增益中位数。 | [响应与读出](../../scripts/noise_simple_return.py) · [停转模型](../../scripts/noise_speed_decay.py) |
 | 7 | 取 sample=shared。原先晚取两帧的 3,015 次中，70 次同步端点质量不足。raw 为同步峰位差，refit_dynamic_smooth 用同步训练窗口重估增益。block_fixed_smooth 和 block_dynamic_smooth 共用旧的分块增益。 | [同事件比较](tables/return_observation_simple.csv) |
 | 8 | 净转角绝对值小于 10°，平均绝对转速大于 30°/秒为 back，低于 5°/秒为 slow。两图展示 387 号的 5 次记录。在 1–8 秒的 15 个时长对平均绝对残差和标准差逐只做双对数回归，虚线使用该个体自由拟合的系数和指数。示例的四个指数与对应中位数的绝对差之和最小。表末两行使用 8 秒时的有符号残差均值平方除以均方误差，逐只计算后取中位数。 | [逐只指数](tables/return_observation_bias_exponents.csv) · [偏移占比](tables/return_observation_bias_variance.csv) · [计算脚本](../../scripts/noise_bias_variance.py) |
-| 9–10 | 内外段各自精确返回，分别计算同步残差。第 24 条记录内段从索引 6931 开始。948 对，8 只均改善，改善量中位数 6.56°。只取分离的 572 对，改善 7.39°。 | [事件](tables/return_observation_dynamic_events.csv) · [逐只结果](tables/return_observation_dynamic_nested.csv) |
-| 11 | 三组独立回放沿用原 3,015 段轨迹，比较 gain 与 perturbed 的 instant_mae。噪声参数仅用于说明不同模型都能产生类似量级。 | [模型回放](tables/return_retention.csv) |
+| 9 | 独立等方差的端点读数误差预测标准差指数为 0，独立等方差的积分增量预测指数为 0.5。 | [逐只指数](tables/return_observation_bias_exponents.csv) |
+| 10 | 三组独立回放沿用原 3,015 段轨迹，比较 gain 与 perturbed 的 instant_mae。噪声参数仅用于说明不同模型都能产生类似量级。 | [模型回放](tables/return_retention.csv) |
+| 11 | 按球朝向差分连续回放，使用第 8 页相同的增益、动态预测和时间窗口。直接读取模拟峰位，每只果蝇对三次加噪回放取中位数，再跨个体取中位数。 | [模拟](../../scripts/noise_replay_exponents.py) · [逐只模拟结果](tables/return_replay_exponents.csv) |
 | 12–13 | 另 15 只果蝇，按个体和路标条件校准增益，使用相同的动态响应作为分析基线。1 至 4 秒的增量在黑暗中比亮路标下多 11.46°，14/15 同向。这里取个体内差值的中位数。 | [条件曲线](tables/return_observation_dynamic_cues.csv) · [378 对匹配](tables/return_observation_dynamic_matches.csv) |
 | 14–16 | 回路虚拟停转、钙成像滤波与原固定时间对齐的检验。原报告中的 17.57° 对应晚取两帧的 3,015 次观测。 | [虚拟停转](tables/return_same_phase.csv) · [刻度](tables/return_calibration.csv) · [瞬态](tables/return_observation.csv) |
+| 17–18 | 内外段各自精确返回，分别计算同步残差。第 24 条记录内段从索引 6931 开始。948 对，8 只均改善，改善量中位数 6.56°。只取分离的 572 对，改善 7.39°。 | [事件](tables/return_observation_dynamic_events.csv) · [逐只结果](tables/return_observation_dynamic_nested.csv) |
 
 ## 复现新版分析
 
-在仓库根目录运行。首次下载需要网络。缓存包含研究报告的补充对照，已有完整缓存可直接运行计算步骤。表格按类别写入 outputs/noise_fly/04_分析表格/04_读出与校正/。
+在仓库根目录运行。首次下载需要网络。缓存包含研究报告的补充对照，已有完整缓存可直接运行计算步骤。表格按类别写入 outputs/noise_fly/04_分析表格/ 下的读出与校正、模型与回放目录。
 
 ```sh
 uv sync --locked
@@ -39,9 +41,11 @@ uv run --locked --with h5py --with requests python scripts/noise_return_data.py 
 uv run --locked python scripts/noise_return_closure.py outputs/cache/Noorman2024.mat outputs/cache/epg_basnak
 uv run --locked python scripts/noise_simple_return.py outputs/cache/Noorman2024.mat
 uv run --locked python scripts/noise_dynamic.py outputs/cache/Noorman2024.mat outputs/cache/epg_basnak
+uv run --locked python scripts/noise_bias_variance.py outputs/cache/Noorman2024.mat
+uv run --locked python scripts/noise_replay_exponents.py outputs/cache/Noorman2024.mat
 ```
 
-[动态分析入口](../../scripts/noise_dynamic.py) 生成停转、分时长、嵌套与视觉条件等六张表。逐页 PPT 讲稿随演示文稿提供。第 11 页和附录还使用了原报告的回放数据。
+[动态分析入口](../../scripts/noise_dynamic.py) 生成停转、分时长、嵌套与视觉条件等六张表。逐页 PPT 讲稿随演示文稿提供。第 10 页和附录还使用了原报告的回放数据。
 
 ## 原报告与论文
 

@@ -46,11 +46,8 @@ def summarize(trials):
     }
 
 
-def main(path):
-    d = Windows(*load(path), lag=0)
-    pred, _ = block_predictions(d)
+def motion_windows(d):
     acc = np.cumsum(abs(d.v), axis=1)
-    rows = []
     for n in range(10, 81, 5):
         start = np.arange(30, d.p.shape[1] - n - 6)
         start = start[start // 2400 == (start + n + 5) // 2400]
@@ -58,18 +55,25 @@ def main(path):
         net = d.p[:, end] - d.p[:, start]
         travel = (acc[:, end] - acc[:, start] + 0.5 * (abs(d.v[:, start]) - abs(d.v[:, end]))) * 0.1
         valid = (d.r[:, start] > 0.125) & (d.r[:, end] > 0.125) & (abs(net) < 10)
-        err = wrap(d.b[:, end] - d.b[:, start] - (pred[:, end] - pred[:, start]))
         for group, motion in [("back", travel > 3 * n), ("slow", travel < 0.5 * n)]:
-            use = valid & motion
-            for fly in d.animals:
-                ids = np.flatnonzero(d.ids == fly)
-                for sample in ("all", "disjoint"):
-                    trials = []
-                    for j in ids:
-                        mask = use[j] if sample == "all" else separated(start, use[j], n)
-                        trials.append(err[j, mask])
-                    row = {"fly": fly, "group": group, "seconds": n / 10, "sample": sample}
-                    rows.append({**row, **summarize(trials)})
+            yield n, start, end, group, valid & motion
+
+
+def main(path):
+    d = Windows(*load(path), lag=0)
+    pred, _ = block_predictions(d)
+    rows = []
+    for n, start, end, group, use in motion_windows(d):
+        err = wrap(d.b[:, end] - d.b[:, start] - (pred[:, end] - pred[:, start]))
+        for fly in d.animals:
+            ids = np.flatnonzero(d.ids == fly)
+            for sample in ("all", "disjoint"):
+                trials = []
+                for j in ids:
+                    mask = use[j] if sample == "all" else separated(start, use[j], n)
+                    trials.append(err[j, mask])
+                row = {"fly": fly, "group": group, "seconds": n / 10, "sample": sample}
+                rows.append({**row, **summarize(trials)})
     save("return_observation_bias_variance.csv", rows)
     series = {}
     for row in rows:

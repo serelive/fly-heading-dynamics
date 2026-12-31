@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [复现命令和字段说明](../docs/reproduce.md) · [文献导读](../docs/reading.md) · [V6 报告](../docs/report-v6.pdf)
 
-## 方向二 · 动态响应与往返误差（13 页正文 + 3 页附录）
+## 方向二 · 动态响应与往返误差（13 页正文 + 5 页附录）
 
 [研究结果与复现步骤](noise_fly/) · [汇报 PDF](noise_fly/slides/heading_noise.pdf) · [可编辑 PPT](noise_fly/slides/heading_noise.pptx) · [往返误差报告](noise_fly/reports/return_error.pdf) · [峰位与记忆报告](noise_fly/reports/return_memory.pdf) · [分析表格](noise_fly/tables/)
 
